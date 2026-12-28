@@ -12,6 +12,7 @@
 #include "fnt.h"
 #include "gfx.h"
 #include "sine.h"
+#include "menu.h"
 
 #include "soundbank_bin.h"
 
@@ -2556,6 +2557,7 @@ int main(void)
 	__init();
 
 	bool paused = false;
+	bool menu = false; // pause menu, opened with SELECT
 	while (1)
 	{
 		//update
@@ -2568,6 +2570,58 @@ int main(void)
 
 		//if (btnp(KEY_SELECT))
 		//	next_room();		
+
+		//reset key combo
+		if (btn(KEY_SELECT) && btn(KEY_START) && btn(KEY_L) && btn(KEY_R))
+		{
+			if (!is_title())
+			{
+				if (menu)
+				{
+					menu_close();
+					menu = false;
+					mmResume();
+				}
+				paused = false;
+				title_screen();
+				kdown = 0; // so the SELECT press does not reopen the menu
+			}
+		}
+
+		if (menu)
+		{
+			enum MenuAction a = menu_update(kdown, can_shake);
+			if (a == MENU_TOGGLE_SHAKE)
+				can_shake = !can_shake;
+			else if (a == MENU_CONTINUE || a == MENU_RESET)
+			{
+				// resume next frame, so the pressed button is not seen by the game
+				menu_close();
+				menu = false;
+				mmResume();
+				if (a == MENU_RESET)
+					title_screen();
+				VBlankIntrWait();
+				mmFrame();
+				continue;
+			}
+			VBlankIntrWait();
+			mmFrame();
+			menu_present();
+			continue;
+		}
+
+		if (!paused && btnp(KEY_SELECT) && !(btn(KEY_START) && btn(KEY_L) && btn(KEY_R)))
+		{
+			menu = true;
+			menu_open(can_shake);
+			mmPause();
+			mmEffectCancelAll(); // maxmod cannot pause sound effects
+			VBlankIntrWait();
+			mmFrame();
+			menu_present();
+			continue;
+		}
 		
 		if (btnp(KEY_START))
 		{
@@ -2588,20 +2642,6 @@ int main(void)
 				update_screen();
 	
 			_update();
-			
-			//toggle screen shake
-			if (btnp(KEY_SELECT))
-				can_shake = !can_shake;
-		}
-		
-		//reset key combo
-		if (btn(KEY_SELECT) && btn(KEY_START) && btn(KEY_L) && btn(KEY_R))
-		{
-			if (!is_title())
-			{
-				paused = false;
-				title_screen();
-			}
 		}
 
 		//draw

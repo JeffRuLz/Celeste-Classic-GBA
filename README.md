@@ -9,6 +9,15 @@ This is a port of Celeste Classic to the Game Boy Advance.
 
 It's almost a direct conversion with minor graphical alterations.
 
+### Controls
+
+- D-pad - move
+- A - jump
+- B - dash
+- Start - pause
+- Select - pause menu: continue / screen shake on/off / reset cart
+- hold Select+Start+L+R - back to the title screen
+
 ### original game credits:
 
 Maddy Thorson - design and audio
