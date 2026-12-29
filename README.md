@@ -29,3 +29,7 @@ Install [devkitPro](https://devkitpro.org/wiki/Getting_Started) and select "GBA 
 
 ## Celeste Classic 2
 Also see the GBA port of Celeste Classic 2: https://github.com/Skaleee/Celeste2-GBA
+
+## Contributing
+
+This project was made without the use of AI and I want to keep it that way. Please do not submit pull requests made with a coding agent.
